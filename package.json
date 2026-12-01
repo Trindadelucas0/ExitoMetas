@@ -1,0 +1,27 @@
+{
+  "name": "exito-league",
+  "private": true,
+  "version": "0.6.1",
+  "type": "module",
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "predev": "npm run dev:stop",
+    "dev": "npm run build -w @exito/shared && concurrently --kill-others-on-fail -n api,frontends -c blue,magenta \"npm run dev -w @exito/api\" \"npm run dev:frontends\"",
+    "dev:frontends": "node scripts/wait-for-api.mjs && concurrently --kill-others-on-fail -n portal,tv -c green,yellow \"npm run dev -w @exito/portal\" \"npm run dev -w @exito/tv\"",
+    "dev:stop": "node scripts/stop-dev.mjs",
+    "build": "npm run build -w @exito/shared && npm run build -w @exito/api && npm run build -w @exito/portal && npm run build -w @exito/tv",
+    "test": "npm run test --workspaces --if-present",
+    "typecheck": "npm run build -w @exito/shared && npm run typecheck --workspaces --if-present",
+    "lint": "eslint . --max-warnings=0",
+    "db:migrate": "npm run db:migrate -w @exito/api"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "concurrently": "10.0.7",
+    "eslint": "10.15.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  },
+  "engines": { "node": ">=22" }
+}
+

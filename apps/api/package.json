@@ -1,0 +1,37 @@
+{
+  "name": "@exito/api",
+  "version": "0.6.1",
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../node_modules/tsx/dist/cli.mjs watch src/server.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/server.js",
+    "test": "node ../../node_modules/vitest/vitest.mjs run src",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "node --import ../../node_modules/tsx/dist/loader.mjs src/migrate.ts",
+    "db:seed-admin": "node --import ../../node_modules/tsx/dist/loader.mjs src/seed-admin.ts",
+    "calibrate": "node --import ../../node_modules/tsx/dist/loader.mjs src/calibrate.ts"
+  },
+  "dependencies": {
+    "@exito/shared": "*",
+    "@fastify/cookie": "11.1.5",
+    "@fastify/cors": "11.4.3",
+    "@fastify/helmet": "13.2.0",
+    "@fastify/multipart": "10.1.9",
+    "@fastify/rate-limit": "11.3.0",
+    "@fastify/sensible": "6.0.8",
+    "argon2": "0.45.2",
+    "exceljs": "4.4.0",
+    "fastify": "5.12.8",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}
+

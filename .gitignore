@@ -1,0 +1,14 @@
+node_modules/
+.node_modules-broken/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.vite/
+.turbo/
+uploads/
+.data/
+
