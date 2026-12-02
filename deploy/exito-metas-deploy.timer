@@ -1,0 +1,9 @@
+[Unit]
+Description=Consultar validação do ExitoMetas no GitHub
+
+[Timer]
+OnBootSec=1min
+OnUnitInactiveSec=5min
+
+[Install]
+WantedBy=timers.target

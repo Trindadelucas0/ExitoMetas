@@ -1,0 +1,17 @@
+[Unit]
+Description=PM2 do ExitoMetas
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=forking
+User=exito-metas
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+Environment=PM2_HOME=/opt/exito-metas/.pm2
+PIDFile=/opt/exito-metas/.pm2/pm2.pid
+ExecStart=/usr/local/bin/pm2 resurrect
+ExecStop=/usr/local/bin/pm2 kill
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

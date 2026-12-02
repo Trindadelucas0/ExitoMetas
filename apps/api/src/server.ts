@@ -168,6 +168,6 @@ app.get('/api/v1/tv/events', async (request, reply) => {
   return reply;
 });
 
-const address = await app.listen({ port: config.PORT, host: '0.0.0.0' });
+const address = await app.listen({ port: config.PORT, host: config.HOST });
 app.log.info({ address }, 'Êxito League API started');
 

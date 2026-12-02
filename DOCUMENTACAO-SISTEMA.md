@@ -184,6 +184,8 @@ Sessões usam cookie `HttpOnly`, `SameSite=Strict` e `Secure` em produção. Sen
 
 Produção exige `DATABASE_URL`, `DEMO_MODE=false`, HTTPS, segredo de sessão aleatório, credenciais próprias e migrations executadas antes da aplicação. Consulte `docs/DEPLOYMENT.md`.
 
+Na VPS, o Portal usa `127.0.0.1:3820` e a TV usa `127.0.0.1:3830` como origens locais do túnel HTTPS. A API roda no PM2 e o workflow do GitHub Actions valida as mudanças e implanta a branch `main`.
+
 ### Desenvolvimento no Windows
 
 Execute `npm run dev`. Antes de iniciar, o projeto verifica as portas 3333, 5173 e 5174 e encerra somente processos antigos reconhecidos como API ou Vite do Êxito League. Depois, inicia a API e só libera Portal e TV quando `GET /health` responder; se a API não ficar pronta em 30 segundos, a inicialização falha com mensagem clara. Se outro programa estiver usando uma dessas portas, a inicialização para com mensagem segura. Para encerrar manualmente os servidores do projeto, execute `npm run dev:stop`.

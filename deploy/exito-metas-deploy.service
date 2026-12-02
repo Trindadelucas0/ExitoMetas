@@ -1,0 +1,11 @@
+[Unit]
+Description=Implantar a revisão validada do ExitoMetas
+After=network-online.target docker.service pm2-exito-metas.service
+Wants=network-online.target pm2-exito-metas.service
+
+[Service]
+Type=oneshot
+User=exito-metas
+ExecStart=/opt/exito-metas/poll-ci
+TimeoutStartSec=20min
+NoNewPrivileges=true

@@ -5,6 +5,7 @@ const booleanString = z.enum(['true', 'false']).transform((value) => value === '
 export const configSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(3333),
+  HOST: z.string().min(1).default('0.0.0.0'),
   APP_ORIGIN: z.string().url().default('http://localhost:5173'),
   TV_ORIGIN: z.string().url().default('http://localhost:5174'),
   DATABASE_URL: z.string().url().optional(),
