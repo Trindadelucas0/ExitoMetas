@@ -25,7 +25,14 @@ export class AuthService {
   }
 
   async authenticate(request: FastifyRequest): Promise<AuthContext> {
-    if (this.config.DEMO_MODE) return { userId:'00000000-0000-4000-8000-000000000010', companyId:String(request.headers['x-company-id'] ?? '00000000-0000-4000-8000-000000000001'), role:'ADMIN', email:'demo@exito.local' };
+    if (this.config.DEMO_MODE) {
+      return {
+        userId: '00000000-0000-4000-8000-000000000010',
+        companyId: this.config.TV_COMPANY_ID ?? String(request.headers['x-company-id'] ?? '00000000-0000-4000-8000-000000000001'),
+        role: 'ADMIN',
+        email: 'demo@exito.local',
+      };
+    }
     if (!this.pool) throw new Error('Sessão obrigatória.');
     const token = request.cookies.exito_session;
     if (!token) throw new Error('Sessão obrigatória.');

@@ -48,7 +48,7 @@ ALTER TABLE companies OWNER TO exito_owner;
 INSERT INTO companies (name, slug) VALUES ('Êxito', 'exito');
 SQL
 company_id=$(docker exec exito-metas-pg psql -U postgres -d exito_metas -Atc "SELECT id FROM companies WHERE slug='exito'")
-printf '%s\n' NODE_ENV=production HOST=127.0.0.1 PORT=3920 DEMO_MODE=false \
+printf '%s\n' NODE_ENV=production HOST=127.0.0.1 PORT=3920 DEMO_MODE=true \
     APP_ORIGIN=http://127.0.0.1:3820 TV_ORIGIN=http://127.0.0.1:3830 \
     "DATABASE_URL=postgres://exito_app:$db_app@127.0.0.1:55432/exito_metas" \
     "SESSION_SECRET=$(openssl rand -hex 32)" "TV_COMPANY_ID=$company_id" "TV_DEVICE_TOKEN=$tv_token" > "$base/runtime.env"

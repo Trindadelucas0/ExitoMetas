@@ -18,9 +18,10 @@ import { AuthService, type Role } from './auth.js';
 const config = loadConfig();
 const app = Fastify({ logger: { redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers.set-cookie'] }, bodyLimit: config.MAX_UPLOAD_MB * 1024 * 1024 });
 const localStatePath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../.data/import-store.json');
-const imports = new ImportStore(config.DEMO_MODE ? localStatePath : undefined);
+const useDatabase = Boolean(config.DATABASE_URL);
+const imports = new ImportStore(useDatabase ? undefined : localStatePath);
 const authService = new AuthService(config);
-const pool = !config.DEMO_MODE ? new pg.Pool({ connectionString: config.DATABASE_URL }) : null;
+const pool = useDatabase ? new pg.Pool({ connectionString: config.DATABASE_URL }) : null;
 
 async function withCompany<T>(companyId: string, write: boolean, run: () => T): Promise<T> {
   if (!pool) return run();
@@ -153,11 +154,13 @@ app.post('/api/v1/imports/:id/publish', async (request, reply) => {
 app.get('/api/v1/tv/events', async (request, reply) => {
   const token = String(request.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
   const configured = process.env.TV_DEVICE_TOKEN;
-  if (!config.DEMO_MODE && (!configured || token.length !== configured.length || !timingSafeEqual(Buffer.from(token), Buffer.from(configured)))) {
+  const requireTvToken = !config.DEMO_MODE || Boolean(configured);
+  if (requireTvToken && (!configured || token.length !== configured.length || !timingSafeEqual(Buffer.from(token), Buffer.from(configured)))) {
     throw app.httpErrors.unauthorized('Dispositivo não autorizado.');
   }
-  const companyId = config.DEMO_MODE ? String(request.headers['x-company-id'] ?? '00000000-0000-4000-8000-000000000001') :
-    z.uuid().parse(process.env.TV_COMPANY_ID);
+  const companyId = config.DEMO_MODE
+    ? (config.TV_COMPANY_ID ?? String(request.headers['x-company-id'] ?? '00000000-0000-4000-8000-000000000001'))
+    : z.uuid().parse(config.TV_COMPANY_ID);
   const snapshot = await withCompany(companyId, false, () => imports.getSnapshot(companyId));
   reply.raw.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive' });
   const sendSnapshot = (snapshot: ReturnType<typeof imports.getSnapshot>) => reply.raw.write(`event: snapshot\ndata: ${JSON.stringify(snapshot)}\n\n`);
