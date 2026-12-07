@@ -22,6 +22,16 @@ describe('parseTaskWorkbook', () => {
     expect(parsed.rows[0]?.onTime).toBe('Sim');
   });
 
+  it('converte número serial do Excel na coluna de vencimento', async () => {
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet('Tarefas');
+    sheet.addRow([...REQUIRED_HEADERS]);
+    sheet.addRow(['Ana', 'Fiscal', '001', 'Cliente', '00123456000199', 'Abertas', 'Tarefa', 46329, 'Sim', 'Não', 'Não']);
+    const buffer = Buffer.from(await workbook.xlsx.writeBuffer());
+    const parsed = await parseTaskWorkbook(buffer);
+    expect(parsed.rows[0]?.dueDate).toBe('2026-11-03');
+  });
+
   it('recusa publicação sem as três colunas de desempenho', async () => {
     const workbook = new ExcelJS.Workbook();
     const sheet = workbook.addWorksheet('Tarefas');

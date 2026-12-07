@@ -3,12 +3,41 @@ import { REQUIRED_HEADERS, type RawTaskRow } from '@exito/shared';
 
 const headerAliases = new Map(REQUIRED_HEADERS.map((header) => [normalizeHeader(header), header]));
 
+const DUE_DATE_HEADER = 'Tarefa - Data de Vencimento (completa)';
+
+// Excel conta dias a partir de 30/12/1899 (serial 1 = 01/01/1900) e inclui
+// incorretamente o dia 29/02/1900, que não existiu.
+const EXCEL_EPOCH_MS = Date.UTC(1899, 11, 30);
+const MS_PER_DAY = 86_400_000;
+const EXCEL_MAX_SERIAL = 2_958_465; // 31/12/9999
+
+function excelSerialToIso(value: number): string | null {
+  const serial = Math.trunc(value);
+  if (!Number.isFinite(serial) || serial < 1 || serial > EXCEL_MAX_SERIAL) return null;
+  const date = new Date(EXCEL_EPOCH_MS + (serial + 1) * MS_PER_DAY);
+  if (serial > 60) date.setUTCDate(date.getUTCDate() - 1); // corrige o dia 29/02/1900 inexistente
+  if (!Number.isFinite(date.getTime())) return null;
+  const iso = date.toISOString().slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? iso : null;
+}
+
 function normalizeHeader(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toUpperCase();
 }
 
-function cellText(cell: ExcelJS.Cell): string {
+function cellText(cell: ExcelJS.Cell, header?: string): string {
   if (cell.value instanceof Date) return cell.value.toISOString().slice(0, 10);
+  if (typeof cell.value === 'number' && header === DUE_DATE_HEADER) {
+    const serial = excelSerialToIso(cell.value);
+    if (serial) return serial;
+  }
+  if (typeof cell.value === 'string' && header === DUE_DATE_HEADER) {
+    const serial = Number(cell.value.trim());
+    if (!Number.isNaN(serial)) {
+      const converted = excelSerialToIso(serial);
+      if (converted) return converted;
+    }
+  }
   if (typeof cell.value === 'object' && cell.value && 'text' in cell.value) return String(cell.value.text).trim();
   return cell.text.trim();
 }
@@ -44,7 +73,7 @@ export async function parseTaskWorkbook(buffer: Buffer): Promise<ParsedWorkbook>
   const missing = REQUIRED_HEADERS.filter((header) => !indexes.has(header));
   if (missing.length > 0) throw new Error(`Colunas obrigatórias ausentes: ${missing.join(', ')}`);
 
-  const read = (row: ExcelJS.Row, header: (typeof REQUIRED_HEADERS)[number]) => cellText(row.getCell(indexes.get(header)!));
+  const read = (row: ExcelJS.Row, header: (typeof REQUIRED_HEADERS)[number]) => cellText(row.getCell(indexes.get(header)!), header);
   const rows: RawTaskRow[] = [];
   worksheet.eachRow((row, rowNumber) => {
     if (rowNumber <= headerRow) return;
