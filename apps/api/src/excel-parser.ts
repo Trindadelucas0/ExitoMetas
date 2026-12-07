@@ -55,14 +55,25 @@ export async function parseTaskWorkbook(buffer: Buffer): Promise<ParsedWorkbook>
   const worksheet = workbook.worksheets[0];
   if (!worksheet) throw new Error('A planilha não possui uma aba legível.');
   let headerRow = 0;
-  for (let rowNumber = 1; rowNumber <= Math.min(25, worksheet.rowCount); rowNumber++) {
+  const scanLimit = Math.min(100, worksheet.rowCount);
+  for (let rowNumber = 1; rowNumber <= scanLimit; rowNumber++) {
     const candidates = (worksheet.getRow(rowNumber).values as Array<string | undefined>).map((value) => normalizeHeader(String(value ?? '')));
     if (candidates.includes(normalizeHeader(REQUIRED_HEADERS[0])) && candidates.includes(normalizeHeader(REQUIRED_HEADERS[5]))) {
       headerRow = rowNumber;
       break;
     }
   }
-  if (!headerRow) throw new Error('Não foi possível localizar o cabeçalho da planilha nas primeiras 25 linhas.');
+  if (!headerRow) {
+    // Fallback: procura o cabeçalho em toda a planilha, não só nas primeiras linhas.
+    for (let rowNumber = scanLimit + 1; rowNumber <= worksheet.rowCount; rowNumber++) {
+      const candidates = (worksheet.getRow(rowNumber).values as Array<string | undefined>).map((value) => normalizeHeader(String(value ?? '')));
+      if (candidates.includes(normalizeHeader(REQUIRED_HEADERS[0])) && candidates.includes(normalizeHeader(REQUIRED_HEADERS[5]))) {
+        headerRow = rowNumber;
+        break;
+      }
+    }
+  }
+  if (!headerRow) throw new Error(`Não foi possível localizar o cabeçalho da planilha (procurou nas primeiras ${scanLimit} linhas e em todo o arquivo). Verifique se as colunas obrigatórias existem e têm os nomes corretos.`);
   const sourceHeaders = worksheet.getRow(headerRow).values as Array<string | undefined>;
   const indexes = new Map<string, number>();
   for (let index = 1; index < sourceHeaders.length; index++) {
